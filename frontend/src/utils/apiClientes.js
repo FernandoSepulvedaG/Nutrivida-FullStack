@@ -1,0 +1,14 @@
+import { api } from './api.js';
+import { mapearProducto } from './apiProductos.js';
+export const listarClientesApi = async () => (await api.get('/clientes')).data;
+export const buscarClienteApi = async id => (await api.get(`/clientes/${id}`)).data;
+export const crearClienteApi = async datos => (await api.post('/clientes', datos)).data;
+export const actualizarClienteApi = async (id, datos) => (await api.put(`/clientes/${id}`, datos)).data;
+export const eliminarClienteApi = id => api.delete(`/clientes/${id}`);
+export const planesClienteApi = async id => (await api.get(`/clientes/${id}/planes`)).data.map(mapearProducto);
+export const asignarPlanApi = (id, productoId) => api.put(`/clientes/${id}/planes/${productoId}`);
+export const bajaPlanApi = (id, productoId) => api.delete(`/clientes/${id}/planes/${productoId}`);
+export const miPerfilApi = async () => (await api.get('/mi/perfil')).data;
+export const editarMiPerfilApi = async datos => (await api.put('/mi/perfil', datos)).data;
+export const misPlanesApi = async () => (await api.get('/mi/planes')).data.map(mapearProducto);
+export const bajaMiPlanApi = id => api.delete(`/mi/planes/${id}`);
