@@ -1,0 +1,7 @@
+# OPCIONAL: copiar a config/application-local.properties (privado, no subir a Git).
+# Usar local,demo en MySQL. No copiar contraseñas reales a archivos compartidos.
+# Preferir configurar DB_USER y DB_PASSWORD en IntelliJ.
+# spring.datasource.username=root
+# spring.datasource.password=
+# app.jwt.secret-base64=CLAVE_PRIVADA_BASE64
+# En demo no se requieren ADMIN_EMAIL ni ADMIN_PASSWORD.

@@ -8,9 +8,11 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:api": "node --test tests/api-productos-node.test.mjs",
-    "test:local": "node --test tests/sesion-local.test.mjs"
+    "test": "vitest run src/test",
+    "test:api": "node --test tests/api-productos-node.test.mjs tests/api-login-node.test.mjs",
+    "test:local": "node --test tests/sesion-local.test.mjs",
+    "test:login:real": "node tests/login-real.mjs",
+    "test:examen": "node tests/examen-real.mjs"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",

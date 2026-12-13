@@ -35,6 +35,13 @@
 			<scope>runtime</scope>
 		</dependency>
 
+        <!-- XAMPP usa MariaDB; MySQL conserva su propio controlador. -->
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
 		<!-- H2 solo para pruebas locales con el perfil h2. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

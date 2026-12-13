@@ -35,23 +35,28 @@ export const cerrarSesion = () => {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('sessionUpdated'));
 };
 
+// Valida la estructura y expiración antes de persistir; el backend valida la firma.
+export const interpretarSesion = (accessToken, nombre) => {
+  const claims = leerClaims(accessToken);
+  const roles = claims?.roles;
+  const rol = Array.isArray(roles) ? (roles.includes('ADMIN') ? 'ADMIN' : roles.includes('USER') ? 'USER' : null) : null;
+  if (!rol || typeof claims.sub !== 'string' || !claims.sub || !Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now()) return null;
+  return { accessToken, nombre: nombre || claims.sub, correo: claims.sub, rol, exp: claims.exp };
+};
+
 export const obtenerSesion = () => {
   if (typeof localStorage === 'undefined') return null;
-  const sesion = leer(CLAVES.sesion);
-  if (!sesion) return null;
-  const claims = leerClaims(sesion.accessToken);
-  const rol = claims?.roles?.includes('ADMIN') ? 'ADMIN' : claims?.roles?.includes('USER') ? 'USER' : null;
-  if (!rol || !claims.sub || !Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now()) {
-    localStorage.removeItem(CLAVES.sesion);
-    return null;
-  }
-  return { accessToken: sesion.accessToken, nombre: sesion.nombre || claims.sub, correo: claims.sub, rol, exp: claims.exp };
+  const guardada = leer(CLAVES.sesion);
+  if (!guardada) return null;
+  const sesion = interpretarSesion(guardada.accessToken, guardada.nombre);
+  if (!sesion) localStorage.removeItem(CLAVES.sesion);
+  return sesion;
 };
 
 export const iniciarSesion = (accessToken, nombre) => {
-  guardar(CLAVES.sesion, { accessToken, nombre });
-  const sesion = obtenerSesion();
+  const sesion = interpretarSesion(accessToken, nombre);
   if (!sesion) throw new Error('El servidor no devolvió un token JWT válido para iniciar la sesión.');
+  guardar(CLAVES.sesion, { accessToken, nombre });
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('sessionUpdated'));
   return sesion;
 };

@@ -20,8 +20,9 @@ public class AuthController {
         this.auth = auth; this.pacientes = pacientes;
     }
 
-    public record Credenciales(@NotBlank @Email String correo,
-                               @NotBlank String password) { }
+    public record Credenciales(
+            @io.swagger.v3.oas.annotations.media.Schema(example = "admin@nutri.cl") @NotBlank @Email String correo,
+            @io.swagger.v3.oas.annotations.media.Schema(example = "1234") @NotBlank String password) { }
     public record Registro(@NotBlank @Email String correo,
                            @NotBlank @Size(min = 8, max = 72) String password,
                            @Valid PerfilRegistro perfil) { }
@@ -38,6 +39,7 @@ public class AuthController {
         return Map.of("id", usuario.getId(), "correo", usuario.getCorreo(), "rol", usuario.getRol().name());
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary = "Iniciar sesión y obtener JWT", description = "En modo demo: admin@nutri.cl o paciente@nutri.cl, contraseña 1234. No requiere token previo.")
     @PostMapping("/login")
     public Map<String, Object> login(@Valid @RequestBody Credenciales solicitud) {
         return Map.of("accessToken", auth.login(solicitud.correo(), solicitud.password()),

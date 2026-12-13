@@ -8,6 +8,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.util.StringUtils;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 
 import java.util.Locale;
 
@@ -15,10 +17,12 @@ import java.util.Locale;
 public class BootstrapAdmin {
     @Bean
     ApplicationRunner crearAdminSiNoExiste(
-            UsuarioRepository usuarios, PasswordEncoder encoder,
+            UsuarioRepository usuarios, PasswordEncoder encoder, Environment environment,
             @Value("${app.admin.email:}") String email,
             @Value("${app.admin.password:}") String password) {
         return args -> {
+            if (environment.acceptsProfiles(Profiles.of("demo", "h2"))
+                    && (!StringUtils.hasText(email) || BootstrapDemo.ADMIN.equalsIgnoreCase(email.strip()))) return;
             if (!StringUtils.hasText(email) && !StringUtils.hasText(password)) return;
             if (!StringUtils.hasText(email) || !StringUtils.hasText(password) || password.length() < 8) {
                 throw new IllegalStateException("Define ADMIN_EMAIL y ADMIN_PASSWORD (minimo 8 caracteres), o deja ambos vacios");

@@ -31,3 +31,14 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Credenciales locales del IDE
+/config/application-local.properties
+
+# Configuracion privada
+.env
+.env.*
+!.env.example
+
+/config/application-*.properties
+!/config/*.example

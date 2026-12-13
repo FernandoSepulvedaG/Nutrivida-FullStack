@@ -31,10 +31,7 @@ public class PacienteController {
     public void baja(@AuthenticationPrincipal Jwt jwt, @PathVariable Long productoId) { service.baja(service.propio(jwt).getId(), productoId); }
     @GetMapping("/ventas")
     public List<Venta> ventas(@AuthenticationPrincipal Jwt jwt) { return service.historial(jwt); }
-    public record Compra(
-            @NotEmpty @Size(max = 100)
-            List<@NotNull @Valid Linea> lineas
-    ) { }
+    public record Compra(@NotEmpty @Size(max = 100) List<@NotNull @Valid Linea> lineas) { }
     @PostMapping("/compras")
     @ResponseStatus(HttpStatus.CREATED)
     public List<Venta> compra(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Compra compra) { return service.comprar(jwt, compra.lineas()); }

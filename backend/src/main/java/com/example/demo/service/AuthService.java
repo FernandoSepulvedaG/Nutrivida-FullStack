@@ -41,7 +41,7 @@ public class AuthService {
 
     public Usuario registrar(String correo, String password) {
         correo = normalizarCorreo(correo);
-        if (repo.findByCorreo(correo).isPresent()) {
+        if (repo.findByCorreoIgnoreCase(correo).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una cuenta con este correo");
         }
         // Registro publico NUNCA permite elegir ADMIN.
@@ -49,7 +49,7 @@ public class AuthService {
     }
 
     public String login(String correo, String password) {
-        Usuario usuario = repo.findByCorreo(normalizarCorreo(correo))
+        Usuario usuario = repo.findByCorreoIgnoreCase(normalizarCorreo(correo))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas"));
         if (!passwords.matches(password, usuario.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas");

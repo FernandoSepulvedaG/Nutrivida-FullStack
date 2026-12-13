@@ -1,0 +1,6 @@
+Instalación nueva MySQL / XAMPP: ejecutar únicamente 01 para crear nutrivida.
+Después iniciar backend con local,demo (MySQL) o xampp,demo (XAMPP).
+Flyway crea las tablas V1-V4 y BootstrapDemo prepara las cuentas 1234.
+02 solo es una alternativa manual: NO combinar con Flyway.
+03 opcional: datos adicionales. 04 opcional: recuperar cuentas demo en SQL.
+No ejecutar en una base real ni borrar datos existentes. Respaldar antes.

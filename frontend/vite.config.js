@@ -8,12 +8,12 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': 'http://localhost:8080',
+      '/api': 'http://127.0.0.1:8080',
     },
   },
   preview: {
     port: 4173,
-    proxy: { '/api': 'http://localhost:8080' },
+    proxy: { '/api': 'http://127.0.0.1:8080' },
   },
   test: {
     globals: true,

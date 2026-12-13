@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -27,7 +28,13 @@ public class SecurityConfig {
     PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean
-    SecretKey jwtSecretKey(@Value("${app.jwt.secret-base64:}") String secretBase64) {
+    SecretKey jwtSecretKey(@Value("${app.jwt.secret-base64:}") String secretBase64,
+                           @Value("${app.jwt.ephemeral-if-missing:false}") boolean ephemeralIfMissing) {
+        if (secretBase64.isBlank() && ephemeralIfMissing) {
+            byte[] random = new byte[32];
+            new java.security.SecureRandom().nextBytes(random);
+            return new SecretKeySpec(random, "HmacSHA256");
+        }
         byte[] raw;
         try {
             raw = Base64.getDecoder().decode(secretBase64);
@@ -76,6 +83,7 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
+        var bearer = new DefaultBearerTokenResolver();
         return http
                 .cors(org.springframework.security.config.Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable()) // API sin sesiones ni cookies de autenticacion.
@@ -88,7 +96,17 @@ public class SecurityConfig {
                     .requestMatchers("/api/**").hasRole("ADMIN")
                     .anyRequest().denyAll()
                 )
-                .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
+                 .oauth2ResourceServer(oauth -> oauth
+                    .bearerTokenResolver(request -> {
+                        String path = request.getRequestURI().substring(request.getContextPath().length());
+                        if ("POST".equals(request.getMethod()) &&
+                                ("/api/auth/login".equals(path) || "/api/auth/registro".equals(path))) return null;
+                        // Las lecturas del catálogo son públicas incluso si el navegador conserva un JWT antiguo.
+                        if ("GET".equals(request.getMethod()) &&
+                                ("/api/productos".equals(path) || path.startsWith("/api/productos/"))) return null;
+                        return bearer.resolve(request);
+                    })
+                    .jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 .build();
     }
 }

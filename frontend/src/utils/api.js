@@ -9,7 +9,10 @@ export const api = axios.create({
 
 api.interceptors.request.use(config => {
   const sesion = obtenerSesion();
-  if (sesion && !config.url?.startsWith('/auth/')) {
+  const catalogoPublico = config.method?.toLowerCase() === 'get' && /^\/productos(?:\/|$)/.test(config.url || '');
+  if (config.url?.startsWith('/auth/') || catalogoPublico) {
+    delete config.headers.Authorization;
+  } else if (sesion && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${sesion.accessToken}`;
   }
   return config;
@@ -29,6 +32,9 @@ api.interceptors.response.use(response => response, error => {
     403: 'No tienes permiso para realizar esta operación.',
     404: 'El registro no existe en la base de datos.',
     409: 'Los datos entran en conflicto con un registro existente.',
+    500: 'Error interno de Spring Boot. Revisa la consola del backend.',
+    502: 'El proxy no pudo conectar con Spring Boot en el puerto 8080.',
+    503: 'Spring Boot no está disponible. Revisa la consola del backend.',
   })[status] || (status ? `Error de API: ${status}. Revisa Spring Boot.` : 'No se pudo conectar con Spring Boot. Inicia el backend en el puerto 8080.');
   const resultado = new Error(mensaje); resultado.status = status;
   return Promise.reject(resultado);

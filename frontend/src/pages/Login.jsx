@@ -32,9 +32,7 @@ export default function Login() {
           <Alerta className="text-center py-2">{error}</Alerta>
           <FormularioLogin onIngresar={handleLogin} ocupado={ocupado} />
           <div className="mt-4 p-3 bg-light rounded text-muted small">
-            <strong>Credenciales de prueba:</strong><br />
-            • <b>Nutricionista:</b> admin@nutri.cl / 1234<br />
-            • <b>Paciente:</b> paciente@nutri.cl / 1234
+            Accede con tu cuenta registrada. En el modo de demostración, utiliza admin@nutri.cl o paciente@nutri.cl con la contraseña 1234.
           </div>
           <p className="text-center mt-3 mb-0">
             ¿No tienes cuenta? <Link to="/registro">Regístrate aquí</Link>

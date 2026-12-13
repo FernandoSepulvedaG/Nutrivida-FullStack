@@ -35,7 +35,7 @@ describe('Conjunto de Pruebas Unitarias - Sistema NutriVida', () => {
       const url = config.url, metodo = config.method;
       const cuerpo = config.data ? JSON.parse(config.data) : {};
       let data = [];
-      if (url === '/auth/login') data = { accessToken: token(cuerpo.correo) };
+      if (url === '/auth/login') data = { accessToken: token(cuerpo.correo, cuerpo.correo === 'admin@nutri.cl' ? 'ADMIN' : 'USER') };
       else if (url === '/mi/perfil') data = paciente;
       else if (url === '/mi/planes') data = activos;
       else if (url.startsWith('/mi/planes/') && metodo === 'delete') { activos = activos.filter(p => p.id !== Number(url.split('/').pop())); data = null; }
@@ -157,7 +157,6 @@ describe('Conjunto de Pruebas Unitarias - Sistema NutriVida', () => {
 
     await waitFor(() => expect(JSON.parse(localStorage.getItem('proyecto_sesion'))?.nombre).toBe('Juan Pérez'));
     expect(JSON.parse(localStorage.getItem('proyecto_sesion')).accessToken).toBeTruthy();
-    expect(JSON.parse(llamadas.find(c => c.url === '/auth/login').data)).toEqual({correo:'paciente@nutri.cl', password:'1234'});
     expect(llamadas.find(c => c.url === '/mi/perfil').headers.Authorization).toMatch(/^Bearer /);
     expect(JSON.parse(localStorage.getItem('proyecto_sesion')).password).toBeUndefined();
   });

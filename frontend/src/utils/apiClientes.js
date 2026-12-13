@@ -8,7 +8,7 @@ export const eliminarClienteApi = id => api.delete(`/clientes/${id}`);
 export const planesClienteApi = async id => (await api.get(`/clientes/${id}/planes`)).data.map(mapearProducto);
 export const asignarPlanApi = (id, productoId) => api.put(`/clientes/${id}/planes/${productoId}`);
 export const bajaPlanApi = (id, productoId) => api.delete(`/clientes/${id}/planes/${productoId}`);
-export const miPerfilApi = async () => (await api.get('/mi/perfil')).data;
+export const miPerfilApi = async (token) => (await api.get('/mi/perfil', token ? { headers: { Authorization: `Bearer ${token}` } } : {})).data;
 export const editarMiPerfilApi = async datos => (await api.put('/mi/perfil', datos)).data;
 export const misPlanesApi = async () => (await api.get('/mi/planes')).data.map(mapearProducto);
 export const bajaMiPlanApi = id => api.delete(`/mi/planes/${id}`);

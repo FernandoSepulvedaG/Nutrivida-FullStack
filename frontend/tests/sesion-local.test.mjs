@@ -1,7 +1,7 @@
 // Pruebas de lógica pura, ejecutables aun sin instalar npm.
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { iniciarSesion, obtenerSesion, cerrarSesion, CLAVES } from '../src/utils/storage.js';
+import { iniciarSesion, obtenerSesion, cerrarSesion, interpretarSesion, CLAVES } from '../src/utils/storage.js';
 import { validarRegistro, validarLogin, validarPlan } from '../src/utils/validaciones.js';
 let store;
 beforeEach(() => { store = new Map(); globalThis.localStorage = {getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}; });
@@ -15,3 +15,7 @@ test('La contraseña de registro exige ocho caracteres y confirmación',()=>{ co
 test('Login y plan validan datos mínimos',()=>{ assert.equal(validarLogin({email:'juan@example.com',password:'Password1!'}),''); assert.ok(validarLogin({email:'juan',password:'123'})); assert.equal(validarPlan({nombre:'Plan',categoria:'Salud',calorias:1800,precio:15000}),''); });
 
 test('Las dos cuentas originales admiten 1234 al iniciar sesion',()=>{ for (const email of ['admin@nutri.cl','paciente@nutri.cl']) assert.equal(validarLogin({email,password:'1234'}),''); assert.ok(validarLogin({email:'paciente@nutri.cl',password:'123'})); });
+
+test('Token inválido no crea una sesión',()=>{ assert.throws(()=>iniciarSesion('token-invalido'),/JWT válido/); assert.equal(store.has(CLAVES.sesion),false); });
+test('Validar JWT antes de consultar el perfil no guarda una sesión parcial',()=>{ assert.equal(interpretarSesion(jwt(['USER'])).rol,'USER'); assert.equal(store.has(CLAVES.sesion),false); });
+test('Rechaza roles que no sean una lista',()=>{ assert.equal(interpretarSesion(jwt('ADMIN')),null); });
