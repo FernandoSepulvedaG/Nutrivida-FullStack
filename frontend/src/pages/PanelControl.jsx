@@ -64,11 +64,11 @@ export default function PanelControl() {
     {mensaje && <div className="alert alert-success" role="status">{mensaje}</div>}
     {cargando && <div className="alert alert-info">Cargando datos de Spring Boot...</div>}
     <button className="btn btn-outline-secondary mb-3" onClick={() => consultar(cargar, () => {})}>Actualizar listados</button>
-    <FormularioPlan key={planEditado?.id || 'nuevo'} inicial={planEditado} onGuardar={handleGuardarPlan} onCancelar={() => setPlanEditado(null)} ocupado={ocupado} />
+    <FormularioPlan key={`plan-${planEditado?.id ?? 'nuevo'}`} inicial={planEditado} onGuardar={handleGuardarPlan} onCancelar={() => setPlanEditado(null)} ocupado={ocupado} />
     <ListaPlanesPanel planes={planes} onEditar={id => consultar(() => buscarProductoApi(id), setPlanEditado)} onEliminar={id => eliminar('plan', id, eliminarProductoApi)} />
-    <FormularioCliente key={clienteEditado?.id || 'nuevo'} inicial={clienteEditado} onGuardar={handleGuardarCliente} onCancelar={() => setClienteEditado(null)} ocupado={ocupado} />
+    <FormularioCliente key={`cliente-${clienteEditado?.id ?? 'nuevo'}`} inicial={clienteEditado} onGuardar={handleGuardarCliente} onCancelar={() => setClienteEditado(null)} ocupado={ocupado} />
     <TablaPacientes pacientes={pacientes} planes={planes} onAsignar={asignarPlan} onDarDeBaja={darDeBajaPlan} onEditar={id => consultar(() => buscarClienteApi(id), setClienteEditado)} onEliminar={id => eliminar('cliente', id, eliminarClienteApi)} />
-    <FormularioVenta key={ventaEditada?.id || 'nuevo'} inicial={ventaEditada} pacientes={pacientes} planes={planes} onGuardar={handleGuardarVenta} onCancelar={() => setVentaEditada(null)} ocupado={ocupado} />
+    <FormularioVenta key={`venta-${ventaEditada?.id ?? 'nuevo'}`} inicial={ventaEditada} pacientes={pacientes} planes={planes} onGuardar={handleGuardarVenta} onCancelar={() => setVentaEditada(null)} ocupado={ocupado} />
     <TablaVentas ventas={ventas} pacientes={pacientes} planes={planes} onEditar={id => consultar(() => buscarVentaApi(id), setVentaEditada)} onEliminar={id => eliminar('venta', id, eliminarVentaApi)} />
   </div></Layout>;
 }
