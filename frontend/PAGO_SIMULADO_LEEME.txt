@@ -1,0 +1,30 @@
+NUTRIVIDA — PAGO SIMULADO (DEMOSTRACIÓN ACADÉMICA)
+
+Base: frontend del examen. Se conserva la corrección de claves únicas de PanelControl.jsx.
+No se modifica Spring Boot, MySQL/XAMPP, JWT ni el contrato de la API.
+No se requiere ninguna dependencia nueva.
+
+ARRANQUE
+1. Inicia el backend del examen como habitualmente (local,demo o xampp,demo).
+2. Abre esta carpeta frontend en VS Code. Ejecuta npm install si es una instalación nueva.
+3. Ejecuta npm run dev y abre http://localhost:5173 (o la URL que indique Vite).
+4. Inicia sesión como paciente con paciente@nutri.cl / 1234, si usas las cuentas demo.
+5. Elige un plan, agrégalo al carrito y pulsa Continuar al pago.
+6. Elige VISA Débito demo o Mastercard Crédito demo. Pulsa Pagar (simulación).
+7. Si la API confirma la compra, aparece el mensaje de éxito, se vacía el carrito y el plan se consulta en Mi Perfil. El backend registra la venta como antes.
+
+SEGURIDAD Y ALCANCE
+Las tarjetas son visuales y ficticias; los números aparecen enmascarados. No se solicitan datos financieros, no se cobra dinero, no se integra una pasarela y no se guarda el método de pago. La API solo recibe IDs de productos y cantidades, con el JWT de la sesión. El importe mostrado es estimado: el backend calcula los totales. Si hay un fallo de conexión durante la compra, revisa el historial antes de intentar de nuevo; no hay reintentos automáticos ni garantía de idempotencia del backend.
+
+PRUEBAS
+- 11 pruebas de sesión/validación: aprobadas con npm run test:local (Node 22).
+- Sintaxis JSX de los archivos modificados: verificada mediante TypeScript transpileModule.
+- Pruebas CP-13 (compra), CP-15 (cancelación) y CP-16 (error de API) preparadas en src/test/nutrivida.test.jsx. No ejecutadas aquí porque npm no pudo resolver registry.npmjs.org y no había caché de dependencias.
+- Ejecutar npm test y npm run build en el PC con dependencias instaladas. Probar manualmente las dos tarjetas, cancelar y verificar historial con MySQL. No se ha comprobado el flujo en un navegador ni con la base real en este entorno.
+
+ARCHIVOS DEL CAMBIO
+src/components/organisms/FormularioPago.jsx (nuevo)
+src/components/organisms/FormularioPago.css (nuevo)
+src/components/organisms/ResumenPedido.jsx
+src/pages/Carrito.jsx
+src/test/nutrivida.test.jsx

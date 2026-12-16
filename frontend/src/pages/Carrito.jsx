@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/organisms/Layout';
 import TablaCarrito from '../components/organisms/TablaCarrito';
 import ResumenPedido from '../components/organisms/ResumenPedido';
+import FormularioPago from '../components/organisms/FormularioPago';
 import { CLAVES, leer, guardarCarrito, obtenerSesion } from '../utils/storage';
 
 import { comprarApi } from '../utils/apiVentas';
@@ -14,6 +15,8 @@ export default function Carrito() {
 
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const [mostrarPago, setMostrarPago] = useState(false);
+  const enviando = useRef(false);
   const navigate = useNavigate();
 
   // Actualiza estado + localStorage + contador del Navbar
@@ -29,18 +32,36 @@ export default function Carrito() {
 
   const vaciarCarrito = () => actualizarItems([]);
 
-  // El backend obtiene el cliente del JWT y calcula el total de cada línea.
-  const finalizarCompra = async () => {
-    if (ocupado || !items.length) return;
+  // Primero se verifica la sesión y se muestra el pago de demostración.
+  const puedeComprar = () => {
     const usuario = obtenerSesion();
-    if (!usuario) { navigate('/login'); return; }
-    if (usuario.rol !== 'USER') { setError('Inicia sesión con una cuenta de paciente para comprar.'); return; }
+    if (!usuario) { navigate('/login'); return false; }
+    if (usuario.rol !== 'USER') { setError('Inicia sesión con una cuenta de paciente para comprar.'); return false; }
+    return true;
+  };
+  const abrirPago = () => {
+    if (enviando.current || !items.length || !puedeComprar()) return;
+    setError(''); setCompraExitosa(false); setMostrarPago(true);
+  };
+  const cancelarPago = () => {
+    if (enviando.current) return;
+    setError(''); setMostrarPago(false);
+  };
+
+  // Solo se envían IDs y cantidades. La API calcula los importes reales de los planes.
+  // El éxito se muestra únicamente cuando el backend confirma la compra.
+  const finalizarCompra = async () => {
+    if (enviando.current || !mostrarPago || !items.length || !puedeComprar()) return;
+    enviando.current = true;
     setOcupado(true); setError('');
     try {
       await comprarApi(items);
-      setCompraExitosa(true); vaciarCarrito();
-    } catch (err) { setError(err.message); }
-    finally { setOcupado(false); }
+      setMostrarPago(false); setCompraExitosa(true); vaciarCarrito();
+    } catch (err) {
+      const detalle = err.message || 'No se pudo confirmar la compra.';
+      setError(!err.status || err.status >= 500 ? `${detalle} Revisa tu historial antes de volver a intentar.` : detalle);
+    }
+    finally { enviando.current = false; setOcupado(false); }
   };
 
   const total = items.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
@@ -50,11 +71,11 @@ export default function Carrito() {
       <div className="container my-5" style={{ minHeight: '60vh' }}>
         <h2 className="mb-4 fw-bold">Mi Carrito de Compras 🛒</h2>
 
-        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        {error && !mostrarPago && <div className="alert alert-danger" role="alert">{error}</div>}
         {compraExitosa && (
           <div className="alert alert-success text-center p-4 shadow-sm mb-4">
             <h4 className="fw-bold">¡Compra realizada con éxito! 🎉</h4>
-            <p className="mb-0">Tu nuevo plan se ha guardado en tu historial de planes activos.</p>
+            <p className="mb-0">Pago simulado completado. Tu nuevo plan se ha guardado en tu historial de planes activos. No se realizó ningún cobro real.</p>
             <Link to="/perfil" className="btn btn-success fw-bold mt-3">Ir a Mi Perfil para Ver Todos Mis Planes</Link>
           </div>
         )}
@@ -67,10 +88,11 @@ export default function Carrito() {
         ) : (
           <div className="row">
             <div className="col-lg-8 mb-4">
-              <fieldset disabled={ocupado}><TablaCarrito items={items} onCambiarCantidad={cambiarCantidad} onEliminar={eliminarItem} onVaciar={vaciarCarrito} /></fieldset>
+              <fieldset disabled={ocupado || mostrarPago}><TablaCarrito items={items} onCambiarCantidad={cambiarCantidad} onEliminar={eliminarItem} onVaciar={vaciarCarrito} /></fieldset>
             </div>
             <div className="col-lg-4">
-              <ResumenPedido total={total} onConfirmar={finalizarCompra} ocupado={ocupado} />
+              <ResumenPedido total={total} onConfirmar={abrirPago} ocupado={ocupado} pagoAbierto={mostrarPago} />
+              {mostrarPago && <FormularioPago total={total} onPagar={finalizarCompra} onCancelar={cancelarPago} ocupado={ocupado} error={error} />}
             </div>
           </div>
         )}

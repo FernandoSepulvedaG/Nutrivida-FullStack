@@ -1,0 +1,24 @@
+/* Estilos aislados del checkout de demostración. */
+.nv-pago { min-width: 0; }
+.nv-pago-etiqueta { font-size: .67rem; letter-spacing: .08em; color: #23613d; background: #e4f4e9; padding: .28rem .5rem; border-radius: .4rem; font-weight: 700; }
+.nv-pago-opcion { display: flex; align-items: center; gap: .7rem; padding: .75rem; border: 1px solid #d9e0db; border-radius: .65rem; margin-bottom: .65rem; cursor: pointer; }
+.nv-pago-opcion input { accent-color: #198754; flex: 0 0 auto; }
+.nv-pago-opcion.nv-pago-elegida { border-color: #198754; background: #f1faf4; }
+.nv-pago-opcion:focus-within { outline: 2px solid #198754; outline-offset: 2px; }
+.nv-tarjeta { box-sizing: border-box; position: relative; overflow: hidden; isolation: isolate; border-radius: 1rem; padding: 1rem; color: #fff; min-height: 190px; box-shadow: 0 8px 20px #17252b24; font-family: system-ui, sans-serif; }
+.nv-tarjeta::before { content: ''; position: absolute; z-index: -1; width: 260px; height: 260px; border: 35px solid #ffffff10; border-radius: 50%; top: -130px; right: -100px; }
+.nv-tarjeta-visa { background: linear-gradient(130deg, #102952, #1d527f 65%, #177775); }
+.nv-tarjeta-mastercard { background: linear-gradient(135deg, #20272f, #383c42 60%, #5b3830); }
+.nv-tarjeta-superior, .nv-tarjeta-inferior { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.nv-tarjeta-superior { font-size: .7rem; letter-spacing: .07em; font-weight: 700; }
+.nv-tarjeta-chip { display: grid; grid-template-columns: repeat(3, 1fr); width: 38px; height: 28px; background: linear-gradient(145deg, #f1dfa0, #b99a5d); border-radius: 5px; overflow: hidden; margin-top: 1rem; }
+.nv-tarjeta-chip i { border-right: 1px solid #75683d70; border-top: 8px solid #ffffff25; border-bottom: 8px solid #00000013; }
+.nv-tarjeta-numero { font-size: clamp(.85rem, 3.7vw, 1.12rem); font-family: ui-monospace, Consolas, monospace; letter-spacing: .045em; margin: .7rem 0; white-space: nowrap; }
+.nv-tarjeta-inferior small { display: block; color: #f4f4f4; font-size: .58rem; letter-spacing: .055em; }
+.nv-tarjeta-inferior strong { display: block; font-size: .74rem; letter-spacing: .045em; }
+.nv-marca-visa { font-size: 1.45rem; font-weight: 900; font-style: italic; align-self: flex-end; letter-spacing: -.06em; }
+.nv-marca-master { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-self: flex-end; width: 60px; flex: 0 0 60px; }
+.nv-marca-master i { width: 30px; height: 30px; border-radius: 50%; background: #ee4438; }
+.nv-marca-master i+i { margin-left: -10px; background: #ffb134; opacity: .94; }
+.nv-marca-master small { text-align: center; width: 100%; font-size: .52rem; letter-spacing: 0; }
+.nv-tarjeta-demo { display: block; font-size: .55rem; letter-spacing: .09em; margin-top: .65rem; opacity: .9; }

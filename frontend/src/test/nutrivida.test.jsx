@@ -254,12 +254,41 @@ describe('Conjunto de Pruebas Unitarias - Sistema NutriVida', () => {
     sesion();
     localStorage.setItem('proyecto_carrito', JSON.stringify([{id:1,nombre:'Plan Deportivo',precio:35000,cantidad:2}]));
     render(<MemoryRouter><Carrito /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', {name:/Confirmar y Guardar Plan/i}));
+    fireEvent.click(screen.getByRole('button', {name:/Continuar al pago/i}));
+    expect(llamadas.some(c => c.url === '/mi/compras')).toBe(false);
+    expect(screen.getByRole('button', {name:/Pagar \(simulación\)/i})).toBeDisabled();
+    fireEvent.click(screen.getByRole('radio', {name:/VISA/i}));
+    fireEvent.click(screen.getByRole('button', {name:/Pagar \(simulación\)/i}));
     await screen.findByText(/Compra realizada con éxito/i);
     const compra = llamadas.find(c => c.url === '/mi/compras');
     expect(JSON.parse(compra.data)).toEqual({lineas:[{productoId:1,cantidad:2}]});
     expect(compra.headers.Authorization).toMatch(/^Bearer /);
     expect(JSON.parse(localStorage.getItem('proyecto_carrito'))).toEqual([]);
+  });
+  test('CP-15: Cancelar pago simulado conserva el carrito y no registra una venta', () => {
+    sesion();
+    localStorage.setItem('proyecto_carrito', JSON.stringify([{id:1,nombre:'Plan Deportivo',precio:35000,cantidad:2}]));
+    render(<MemoryRouter><Carrito /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', {name:/Continuar al pago/i}));
+    fireEvent.click(screen.getByRole('radio', {name:/Mastercard/i}));
+    fireEvent.click(screen.getByRole('button', {name:/Cancelar pago/i}));
+    expect(screen.queryByRole('heading', {name:/Método de pago/i})).not.toBeInTheDocument();
+    expect(llamadas.some(c => c.url === '/mi/compras')).toBe(false);
+    expect(JSON.parse(localStorage.getItem('proyecto_carrito'))).toHaveLength(1);
+  });
+  test('CP-16: Si la API rechaza la compra, no muestra éxito ni vacía el carrito', async () => {
+    sesion();
+    localStorage.setItem('proyecto_carrito', JSON.stringify([{id:1,nombre:'Plan Deportivo',precio:35000,cantidad:2}]));
+    api.defaults.adapter = async config => {
+      throw { config, response: { status:400, data:{error:'Compra rechazada de prueba'} } };
+    };
+    render(<MemoryRouter><Carrito /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', {name:/Continuar al pago/i}));
+    fireEvent.click(screen.getByRole('radio', {name:/VISA/i}));
+    fireEvent.click(screen.getByRole('button', {name:/Pagar \(simulación\)/i}));
+    expect(await screen.findByText('Compra rechazada de prueba')).toBeInTheDocument();
+    expect(screen.queryByText(/Compra realizada con éxito/i)).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('proyecto_carrito'))).toHaveLength(1);
   });
   test('CP-14: Un JWT vencido no habilita rutas privadas', async () => {
     const vencido = `cabecera.${btoa(JSON.stringify({sub:'paciente@nutri.cl',roles:['USER'],exp:1})).replace(/=/g,'')}.firma`;
